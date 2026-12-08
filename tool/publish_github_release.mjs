@@ -29,22 +29,39 @@ async function accessToken() {
   return match[1];
 }
 
-async function github(url, token, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      accept: 'application/vnd.github+json',
-      authorization: `Bearer ${token}`,
-      'user-agent': 'Fatla release publisher',
-      'x-github-api-version': '2022-11-28',
-      ...options.headers,
-    },
-    signal: AbortSignal.timeout(180000),
+function github(url, curlConfigPath, options = {}) {
+  const args = [
+    '--silent', '--show-error', '--max-time', options.uploadPath ? '180' : '40',
+    '--config', curlConfigPath,
+    '--header', 'Accept: application/vnd.github+json',
+    '--header', 'User-Agent: Fatla release publisher',
+    '--header', 'X-GitHub-Api-Version: 2022-11-28',
+    '--write-out', '\n%{http_code}',
+    ...(options.method ? ['--request', options.method] : ['--retry', '2']),
+    ...(options.body ? [
+      '--header', 'Content-Type: application/json', '--data-binary', '@-',
+    ] : []),
+    ...(options.uploadPath ? [
+      '--header', 'Content-Type: application/vnd.android.package-archive',
+      '--data-binary', `@${options.uploadPath}`,
+    ] : []),
+    url.toString(),
+  ];
+  const result = spawnSync('curl', args, {
+    encoding: 'utf8',
+    input: options.body,
+    timeout: options.uploadPath ? 185000 : 45000,
+    maxBuffer: 4 * 1024 * 1024,
   });
-  if (!response.ok) {
-    throw new Error(`GitHub returned HTTP ${response.status} for ${new URL(url).pathname}.`);
+  if (result.status !== 0) {
+    throw new Error(`GitHub request failed: ${result.stderr.trim()}`);
   }
-  return response.json();
+  const separator = result.stdout.lastIndexOf('\n');
+  const status = Number(result.stdout.slice(separator + 1));
+  if (status < 200 || status >= 300) {
+    throw new Error(`GitHub returned HTTP ${status} for ${new URL(url).pathname}.`);
+  }
+  return JSON.parse(result.stdout.slice(0, separator));
 }
 
 async function pushSource() {
@@ -79,8 +96,7 @@ esac
   }
 }
 
-async function main() {
-  const token = await accessToken();
+async function publish(curlConfigPath) {
   const version = (await readFile(resolve(root, 'pubspec.yaml'), 'utf8'))
     .match(/^version:\s*(\d+\.\d+\.\d+\+\d+)\s*$/m)?.[1];
   if (!version) throw new Error('Could not read the version from pubspec.yaml.');
@@ -98,29 +114,32 @@ async function main() {
   const apkDigest = `sha256:${createHash('sha256').update(apk).digest('hex')}`;
   const assetName = `fatla-${version.replace('+', '-')}.apk`;
   const tag = `v${version}`;
-  const repo = await github(`https://api.github.com/repos/${repository}`, token);
+  const repo = github(`https://api.github.com/repos/${repository}`, curlConfigPath);
   if (repo.full_name !== repository || repo.permissions?.push !== true) {
     throw new Error('The GitHub token cannot write to the Fatla repository.');
   }
 
   const localCommit = git('rev-parse', 'HEAD');
-  let remoteCommit = git('ls-remote', 'origin', 'refs/heads/main').split(/\s+/)[0];
+  let remoteCommit = github(
+    `https://api.github.com/repos/${repository}/commits/main`, curlConfigPath,
+  ).sha;
   if (remoteCommit !== localCommit) {
     await pushSource();
-    remoteCommit = git('ls-remote', 'origin', 'refs/heads/main').split(/\s+/)[0];
+    remoteCommit = github(
+      `https://api.github.com/repos/${repository}/commits/main`, curlConfigPath,
+    ).sha;
   }
   if (remoteCommit !== localCommit) {
     throw new Error('GitHub main does not match the local commit.');
   }
 
-  const releases = await github(
-    `https://api.github.com/repos/${repository}/releases?per_page=100`, token,
+  const releases = github(
+    `https://api.github.com/repos/${repository}/releases?per_page=100`, curlConfigPath,
   );
   let release = releases.find((item) => item.tag_name === tag);
   if (!release) {
-    release = await github(`https://api.github.com/repos/${repository}/releases`, token, {
+    release = github(`https://api.github.com/repos/${repository}/releases`, curlConfigPath, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         tag_name: tag,
         target_commitish: 'main',
@@ -143,10 +162,9 @@ async function main() {
       throw new Error('GitHub returned an unexpected upload URL.');
     }
     uploadUrl.searchParams.set('name', assetName);
-    const asset = await github(uploadUrl, token, {
+    const asset = github(uploadUrl, curlConfigPath, {
       method: 'POST',
-      headers: { 'content-type': 'application/vnd.android.package-archive' },
-      body: apk,
+      uploadPath: apkPath,
     });
     if (asset.size !== apk.length ||
         (asset.digest && asset.digest !== apkDigest)) {
@@ -155,17 +173,32 @@ async function main() {
   }
 
   if (release.draft) {
-    release = await github(`https://api.github.com/repos/${repository}/releases/${release.id}`, token, {
+    release = github(`https://api.github.com/repos/${repository}/releases/${release.id}`, curlConfigPath, {
       method: 'PATCH',
-      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ draft: false, prerelease: false }),
     });
   }
-  const latest = await github(`https://api.github.com/repos/${repository}/releases/latest`, token);
+  const latest = github(
+    `https://api.github.com/repos/${repository}/releases/latest`, curlConfigPath,
+  );
   if (latest.tag_name !== tag || !latest.assets?.some((item) => item.name === assetName)) {
     throw new Error('The new release did not appear as the latest public release.');
   }
   process.stdout.write(`Published ${release.html_url}\n`);
+}
+
+async function main() {
+  const token = await accessToken();
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), 'fatla-curl-'));
+  try {
+    const curlConfigPath = join(temporaryDirectory, 'auth.conf');
+    await writeFile(curlConfigPath, `header = "Authorization: Bearer ${token}"\n`, {
+      mode: 0o600,
+    });
+    await publish(curlConfigPath);
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
 }
 
 main().catch((error) => {
