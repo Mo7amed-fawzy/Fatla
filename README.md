@@ -47,6 +47,8 @@ flutter build apk --release
 
 لنشر تحديث من GitHub، ارفع كود الإصدار، وأنشئ Release عامة بوسم مطابق لرقم `pubspec.yaml` مثل `v1.3.1+5`، وأرفق ملف APK المبني من `build/app/outputs/flutter-apk/app-release.apk`. يفحص التطبيق أحدث Release عامة، ويختار ملف `.apk` المرفق. تغيير اسم الريبو أو جعله خاصًا يحتاج تحديث رابط الفحص داخل التطبيق قبل البناء.
 
+يمكن تنفيذ الرفع والنشر معًا بسكربت `node tool/publish_github_release.mjs`. يحتاج GitHub fine-grained personal access token مقيّدًا بالريبو `Mo7amed-fawzy/Fatla` وصلاحية **Contents: Read and write**. يُحفظ محليًا خارج المشروع في `~/.local/share/fatla-secrets/.env.github.local` بالسطر `GITHUB_TOKEN=...`، مع صلاحية `0700` للمجلد و`0600` للملف. يدفع السكربت فرع `main`، وينشئ Release مبدئية، ويرفع APK ويتحقق منها ثم ينشرها. لا تطبع الأدوات قيمة التوكن، ولا تُحفظ داخل الكود.
+
 ## التحقق
 
 ```bash
