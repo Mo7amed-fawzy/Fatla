@@ -103,9 +103,12 @@ async function main() {
     throw new Error('The GitHub token cannot write to the Fatla repository.');
   }
 
-  await pushSource();
   const localCommit = git('rev-parse', 'HEAD');
-  const remoteCommit = git('ls-remote', 'origin', 'refs/heads/main').split(/\s+/)[0];
+  let remoteCommit = git('ls-remote', 'origin', 'refs/heads/main').split(/\s+/)[0];
+  if (remoteCommit !== localCommit) {
+    await pushSource();
+    remoteCommit = git('ls-remote', 'origin', 'refs/heads/main').split(/\s+/)[0];
+  }
   if (remoteCommit !== localCommit) {
     throw new Error('GitHub main does not match the local commit.');
   }
