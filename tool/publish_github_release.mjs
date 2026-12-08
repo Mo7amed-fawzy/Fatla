@@ -31,7 +31,7 @@ async function accessToken() {
 
 function github(url, curlConfigPath, options = {}) {
   const args = [
-    '--silent', '--show-error', '--max-time', options.uploadPath ? '180' : '40',
+    '--silent', '--show-error', '--max-time', options.uploadPath ? '600' : '40',
     '--config', curlConfigPath,
     '--header', 'Accept: application/vnd.github+json',
     '--header', 'User-Agent: Fatla release publisher',
@@ -50,7 +50,7 @@ function github(url, curlConfigPath, options = {}) {
   const result = spawnSync('curl', args, {
     encoding: 'utf8',
     input: options.body,
-    timeout: options.uploadPath ? 185000 : 45000,
+    timeout: options.uploadPath ? 605000 : 45000,
     maxBuffer: 4 * 1024 * 1024,
   });
   if (result.status !== 0) {
@@ -61,7 +61,7 @@ function github(url, curlConfigPath, options = {}) {
   if (status < 200 || status >= 300) {
     throw new Error(`GitHub returned HTTP ${status} for ${new URL(url).pathname}.`);
   }
-  return JSON.parse(result.stdout.slice(0, separator));
+  return status === 204 ? null : JSON.parse(result.stdout.slice(0, separator));
 }
 
 async function pushSource() {
@@ -151,7 +151,12 @@ async function publish(curlConfigPath) {
     });
   }
 
-  const existingAsset = release.assets?.find((item) => item.name === assetName);
+  let existingAsset = release.assets?.find((item) => item.name === assetName);
+  if (existingAsset && existingAsset.state !== 'uploaded' && release.draft) {
+    github(`https://api.github.com/repos/${repository}/releases/assets/${existingAsset.id}`,
+      curlConfigPath, { method: 'DELETE' });
+    existingAsset = null;
+  }
   if (existingAsset) {
     if (existingAsset.digest !== apkDigest || existingAsset.size !== apk.length) {
       throw new Error('The existing release APK differs from the local build.');
