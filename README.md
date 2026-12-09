@@ -1,41 +1,45 @@
-# فتلة
+# Fatla
 
-تطبيق أندرويد واحد للعميل والخياط، متصل بمشروع Supabase `vbtceiefakqgocvdanya`. يفتح للعميل مباشرة، ويظهر دخول الخياط عند الضغط خمس مرات على عنوان **طلباتي** خلال خمس ثوانٍ.
+Fatla (فتلة) is an Android app for customers and tailors to manage sewing and alteration orders. Both roles use the same app, backed by Supabase project `vbtceiefakqgocvdanya`. The app opens in customer mode. Tapping the **My Orders** title five times within five seconds opens the tailor sign-in screen.
 
-## تجربة الاستخدام
+## Website
 
-- التطبيق يفتح للعميل بدون تسجيل أو كلمة سر. ينشئ Supabase هوية مجهولة للتثبيت في الخلفية، ثم رقم عميل تسلسلي واسمًا مبدئيًا. يظهر الاسم والرقم في **إعداداتي**، ويمكن تعديل الاسم.
-- العميل ينشئ طلبًا واحدًا مفتوحًا يضم حتى ٣٠ قطعة أو بند تعديل، مثل بنطلون يحتاج خياطة وجاكت يحتاج تعديلًا آخر. لكل قطعة نوع ووصف وصورة اختيارية واحدة. تُضغط الصورة تدريجيًا إلى ٥٠٠ كيلوبايت أو أقل قبل الرفع، ويمنع bucket رفع أي ملف أكبر من الحد. لا يمكن إنشاء طلب ثانٍ قبل إغلاق الأول.
-- الصور محفوظة في bucket خاص؛ العميل يقرأها من نسخته المحلية أو يحملها عند فتحها، والخياط يحملها وقت التحديث ليحفظ الأرشيف كاملًا.
-- الطلبات محفوظة محليًا داخل قاعدة SQLite. زر **تحديث الطلبات** يجلب التغييرات من Supabase؛ لا يوجد Realtime أو استطلاع دوري.
-- زر **تحديث التطبيق** أعلى شاشتي العميل والخياط يفحص أحدث إصدار منشور في [GitHub Releases](https://github.com/Mo7amed-fawzy/Fatla/releases). إذا وجد إصدارًا أحدث ومعه ملف APK، يعرض زر تنزيل يفتح المتصفح لتثبيت التحديث. زر العين في دخول الخياط يُظهر كلمة السر أو يخفيها.
-- بعد الضغط خمس مرات على **طلباتي**، تظهر شاشة دخول الخياط. يدخل باسم المستخدم **ريمون** وكلمة سر حساب الخياط في Supabase؛ يستخدم التطبيق بريد الحساب داخليًا ولا يطلبه من الخياط. يستخدم التطبيق جلسة Supabase منفصلة للخياط، فلا تتغير هوية العميل على نفس الهاتف. بطاقات **كل الطلبات** و**جاهز للاستلام** و**العملاء** قابلة للضغط؛ قائمة العملاء تعرض كل العملاء المسجلين، ويمكن فتح طلبات كل عميل منها. عند التحديث تحفظ طلبات العملاء وصورها محليًا، ثم يمكن تغيير الحالة. بعد تسليم الطلب وحفظه في أرشيف الخياط، يستطيع الخياط حذفه نهائيًا من عنده وعند العميل مع صوره بعد التأكيد. الطلب الذي أغلقه العميل يمكن حذفه من أرشيف الخياط المحلي من بطاقته. الخروج من وضع الخياط يرجع إلى شاشة العميل، ويلزم الدخول من جديد عند فتح وضع الخياط مرة أخرى.
-- بعد أن يحفظ الخياط الطلب محليًا ويغيّر حالته إلى **تم التسليم**، يظهر للعميل زر **إغلاق الطلب**. الضغط عليه يحذف الطلب وصوره من Supabase. يبقى في أرشيف الخياط المحلي إلى أن يحذفه الخياط بنفسه. أرشيف الخياط محفوظ داخل بيانات التطبيق؛ حذف التطبيق أو بياناته يحذف الأرشيف.
-- هوية العميل مرتبطة بتثبيت التطبيق. لو حُذف التطبيق أو تغيّر الهاتف، لا يستطيع العميل استرجاع طلباته من الاسم والرقم وحدهما في هذه النسخة. الخياط يظل قادرًا على رؤية الطلبات القديمة.
+The [Arabic landing page](https://mo7amed-fawzy.github.io/Fatla/) is published through GitHub Pages from [`docs/`](docs). It introduces the Android app and links to the [official GitHub Releases page](https://github.com/Mo7amed-fawzy/Fatla/releases) for downloads. Orders are managed in the Android app, not in the browser. Serve `docs/` with any static file server for a local preview; no build step is needed.
 
-## إعداد Supabase
+## How the app works
 
-1. أنشئ حساب الخياط في **Authentication → Users** بإيميل `f65771969@gmail.com` وكلمة سر خاصة به.
-2. فعّل **Authentication → Sign In / Providers → Anonymous → Allow anonymous sign-ins**. العميل لا يكتب بيانات الدخول.
-3. نفّذ ملفات SQL بالترتيب: [fatla_setup.sql](supabase/fatla_setup.sql)، ثم [customer_profiles.sql](supabase/customer_profiles.sql)، ثم [order_photos_archive.sql](supabase/order_photos_archive.sql)، ثم [order_items_500kb.sql](supabase/order_items_500kb.sql)، ثم [tailor_delete_delivered_orders.sql](supabase/tailor_delete_delivered_orders.sql)، أو استخدم سكربت Management API أدناه. يضيف الملف الأخير صلاحية حذف الطلبات المُسلَّمة وصورها للخياط.
-4. مفتاح المشروع العام `publishable key` موجود في [supabase_config.dart](lib/src/supabase_config.dart). لا تضع `secret key` أو `service_role` في التطبيق.
+- Customers do not enter a username or password. Supabase creates an anonymous identity for each installation, followed by a sequential customer number and default name. Customers can view and edit their name in **Settings**.
+- A customer can have one open order with up to 30 garments or alteration items. Each item has a type, description, and one optional photo. Photos are progressively compressed to 500 KB or less before upload; the storage bucket rejects larger files. A second order can be created only after the first is closed.
+- Photos are stored in a private bucket. Customers use local copies or download photos when opening them. The tailor downloads photos during a refresh to keep the local archive complete.
+- Orders are stored locally in SQLite. **Refresh Orders** fetches changes from Supabase on demand; there is no realtime subscription or periodic polling.
+- **Update App** on both the customer and tailor screens checks the latest public [GitHub Release](https://github.com/Mo7amed-fawzy/Fatla/releases). If a newer release has an APK, the app offers a browser download. The eye icon on the tailor sign-in screen toggles password visibility.
+- The tailor signs in with the username **ريمون** and the tailor account password in Supabase. The account email is used internally. A separate Supabase session preserves the customer's identity on the same device. The **All Orders**, **Ready for Pickup**, and **Customers** dashboard cards are interactive. Refreshing stores customer orders and photos locally before a status change. After delivery, the tailor can permanently delete an order and its photos from both sides after confirmation. An order closed by a customer can be removed from the tailor's local archive. Leaving tailor mode returns to customer mode; re-entry requires sign-in.
+- Once the tailor saves an order locally and marks it **Delivered**, the customer can **Close Order**. This removes the order and its photos from Supabase. The tailor's local archive retains the order until the tailor deletes it. Removing the app or its data removes that archive.
+- Customer identity belongs to the app installation. In this version, customers cannot recover orders using only their name and number after deleting the app or changing phones. The tailor can still see older orders.
 
-طُبّقت الملفات الخمسة على مشروع Supabase، بما فيها `fatla_tailor_delete_delivered_orders`، وتأكد تطبيقها من سجل الـmigrations. فعّل المستخدم Anonymous sign-ins من لوحة Supabase، ونجح فتح نسخة العميل على المحاكي بدون تسجيل وظهر رقم العميل التسلسلي `1` في الإعدادات.
+## Supabase setup
 
-### إدارة migrations عبر Management API
+1. Create the tailor account in **Authentication → Users** with email `f65771969@gmail.com` and a private password.
+2. Enable **Authentication → Sign In / Providers → Anonymous → Allow anonymous sign-ins**. Customers do not enter credentials.
+3. Run the SQL files in order: [`fatla_setup.sql`](supabase/fatla_setup.sql), [`customer_profiles.sql`](supabase/customer_profiles.sql), [`order_photos_archive.sql`](supabase/order_photos_archive.sql), [`order_items_500kb.sql`](supabase/order_items_500kb.sql), and [`tailor_delete_delivered_orders.sql`](supabase/tailor_delete_delivered_orders.sql). The last file grants the tailor permission to delete delivered orders and their photos. The Management API script below is an alternative.
+4. The public publishable key is in [`supabase_config.dart`](lib/src/supabase_config.dart). Never put a secret key or `service_role` key in the app.
 
-أنشئ **scoped personal access token** من [صفحة Access Tokens](https://supabase.com/dashboard/account/tokens) للمشروع `vbtceiefakqgocvdanya` فقط. امنحه **Migrations: Read-write**، واترك بقية الصلاحيات **None**. لا ترسل التوكن في الشات ولا تحفظه في المشروع.
+All five SQL files, including `fatla_tailor_delete_delivered_orders`, have been applied to the Supabase project and verified against its migration history. Anonymous sign-ins were enabled. Customer mode opened on an emulator without sign-in, and customer number `1` appeared in Settings.
 
-احفظه في `~/.local/share/fatla-secrets/.env.supabase.local` بصيغة `SUPABASE_ACCESS_TOKEN=...`، مع صلاحية `0700` للمجلد و`0600` للملف. السكربت يقبل مسارًا بديلًا في `FATLA_TOKEN_FILE`.
+### Managing migrations through the Management API
+
+Create a [scoped personal access token](https://supabase.com/dashboard/account/tokens) for project `vbtceiefakqgocvdanya` only. Grant **Migrations: Read-write** and leave all other permissions at **None**. Do not send the token in chat or commit it.
+
+Store it in `~/.local/share/fatla-secrets/.env.supabase.local` as `SUPABASE_ACCESS_TOKEN=...`. Set directory permissions to `0700` and file permissions to `0600`. Set `FATLA_TOKEN_FILE` to use another path.
 
 ```bash
 node tool/supabase_setup.mjs check
 node tool/supabase_setup.mjs apply
 ```
 
-`check` يقرأ السجل فقط. `apply` ينفذ أي ملف لم يُطبّق بالترتيب، ثم يتحقق من السجل. لا يطبع قيمة التوكن.
+`check` only reads migration history. `apply` runs missing files in order and verifies the history. The script does not print the token.
 
-## تشغيل التطبيق
+## Run and build
 
 ```bash
 flutter pub get
@@ -43,25 +47,25 @@ flutter run
 flutter build apk --release
 ```
 
-إصدار المشروع الحالي `1.3.1+5`. ملف النسخة الأقدم `1.3.0` المحلي موجود في `release/fatla-1.3.0.apk`، ولا يُرفع ضمن كود Git. معرّف Android هو `com.fatla.fatla.customer`. أرشيف نسخة الخياط القديمة المنفصلة يظل في بيانات تطبيقها القديم؛ لن ينتقل تلقائيًا إلى التطبيق الموحد. إعداد Gradle الحالي يوقّع APK بمفتاح التطوير المحلي. أي تحديث يثبت فوق النسخة الحالية مع الاحتفاظ بالبيانات يجب أن يستخدم شهادة التوقيع نفسها ورقم إصدار أعلى.
+The current version is `1.3.1+5`. Local APKs in `release/` are excluded from Git. The Android application ID is `com.fatla.fatla.customer`. The archive from the older, separate tailor app stays in that app's data and does not automatically transfer to the unified app. The current Gradle configuration signs APKs with the local development key. To install an update over the existing app while retaining data, use the same signing certificate and a higher version code.
 
-لنشر تحديث من GitHub، ارفع كود الإصدار، وأنشئ Release عامة بوسم مطابق لرقم `pubspec.yaml` مثل `v1.3.1+5`، وأرفق ملف APK المبني من `build/app/outputs/flutter-apk/app-release.apk`. يفحص التطبيق أحدث Release عامة، ويختار ملف `.apk` المرفق. تغيير اسم الريبو أو جعله خاصًا يحتاج تحديث رابط الفحص داخل التطبيق قبل البناء.
+To publish a GitHub update, push the release source, create a public Release with a tag matching `pubspec.yaml` (for example `v1.3.1+5`), and attach `build/app/outputs/flutter-apk/app-release.apk`. The app checks the latest public Release for an attached `.apk`. If the repository is renamed or made private, update the in-app release URL before building.
 
-يمكن تنفيذ الرفع والنشر معًا بسكربت `node tool/publish_github_release.mjs`. يحتاج GitHub fine-grained personal access token مقيّدًا بالريبو `Mo7amed-fawzy/Fatla` وصلاحية **Contents: Read and write**. يُحفظ محليًا خارج المشروع في `~/.local/share/fatla-secrets/.env.github.local` بالسطر `GITHUB_TOKEN=...`، مع صلاحية `0700` للمجلد و`0600` للملف. يدفع السكربت فرع `main`، وينشئ Release مبدئية، ويرفع APK ويتحقق منها ثم ينشرها. لا تطبع الأدوات قيمة التوكن، ولا تُحفظ داخل الكود.
+`node tool/publish_github_release.mjs` can push and publish in one flow. It needs a GitHub fine-grained personal access token scoped to `Mo7amed-fawzy/Fatla` with **Contents: Read and write**. Store it outside the repository at `~/.local/share/fatla-secrets/.env.github.local` as `GITHUB_TOKEN=...`, with directory permissions `0700` and file permissions `0600`. The script pushes `main`, creates a draft Release, uploads and verifies the APK, then publishes it. Tools do not print or commit the token.
 
-## التحقق
+## Verification
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-اختبار التشغيل الكامل يحتاج إنشاء عميلين تجريبيين على جهازين، والتأكد أن كل واحد يرى طلبه فقط، ثم فتح دخول الخياط بالحركة المخفية ومراجعة الاسمين والرقمين وتغيير حالة طلب، ثم ضغط **تحديث الطلبات** من شاشة العميل.
+Full end-to-end verification needs two test customers on separate devices. Confirm that each sees only their own order, enter tailor mode through the hidden gesture, check both names and numbers, change an order status, then tap **Refresh Orders** in customer mode.
 
-## حالة المشروع
+## Current status
 
-- ملفات قاعدة البيانات الخمسة طُبّقت على Supabase، وحساب الخياط موجود ومربوط بصلاحيته.
-- العميل لا يحتاج كلمة سر أو SMS، والخياط يستخدم حسابه الخاص.
-- ميزة استرجاع عميل بعد حذف التطبيق أو تغيير الهاتف غير منفّذة في هذه النسخة.
-- نجح `flutter analyze` واختبارات Flutter المحلية، ومنها ترقية قاعدة البيانات المحلية وفتح مدخل الخياط بخمس ضغطات والرجوع من وضعه. ما زال اختبار رفع صورة حقيقية وتغيير الحالة والحذف على جهازين حقيقيين مطلوبًا.
-- لا توجد مدفوعات أو تراخيص في التطبيق.
+- All five database files have been applied to Supabase, and the tailor account has its required role.
+- Customers need no password or SMS; the tailor uses a separate account.
+- Customer recovery after deleting the app or changing devices is not implemented.
+- Local `flutter analyze` and Flutter tests have passed, including local database migration, the five-tap tailor entry, and returning from tailor mode. Uploading a real photo, changing status, and deleting an order still need testing on two physical devices.
+- The app has no payments or licensing.
