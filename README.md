@@ -4,7 +4,7 @@ Fatla (فتلة) is an Android app for customers and tailors to manage sewing an
 
 ## Website
 
-The [Arabic landing page](https://mo7amed-fawzy.github.io/Fatla/) is published through GitHub Pages from [`docs/`](docs). It introduces the Android app and links to the [official GitHub Releases page](https://github.com/Mo7amed-fawzy/Fatla/releases) for downloads. Orders are managed in the Android app, not in the browser. Serve `docs/` with any static file server for a local preview; no build step is needed.
+The Arabic landing page is in [`docs/`](docs) and is ready for GitHub Pages at `https://mo7amed-fawzy.github.io/Fatla/`. In repository **Settings → Pages**, select **Deploy from a branch**, **main**, and **/docs** to enable it. The page introduces the Android app and links to the [official GitHub Releases page](https://github.com/Mo7amed-fawzy/Fatla/releases) for downloads. Orders are managed in the Android app, not in the browser. Serve `docs/` with any static file server for a local preview; no build step is needed.
 
 ## How the app works
 
