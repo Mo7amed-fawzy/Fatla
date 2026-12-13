@@ -144,7 +144,7 @@ async function publish(curlConfigPath) {
         tag_name: tag,
         target_commitish: 'main',
         name: `فتلة ${version}`,
-        body: 'زر تحديث التطبيق ودخول الخياط بعرض كلمة السر، مع تحسينات الطلبات.',
+        body: 'ثيمان فاتح وداكن، شعار فتلة وشاشة بدء متحركة، استمرار دخول الخياط حتى تسجيل الخروج، وتتبع إنجاز كل قطعة في الطلب.',
         draft: true,
         prerelease: false,
       }),
