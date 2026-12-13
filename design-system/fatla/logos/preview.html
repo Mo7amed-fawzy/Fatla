@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فتلة — شعارات</title>
+<style>
+  :root {
+    --brown: #7C2D12;
+    --gold: #A16207;
+    --cream: #FAF7F2;
+    --ink: #2E201A;
+    --border: #E8DED4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 48px 24px; background: var(--cream); color: var(--ink);
+         font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
+  h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  p.sub { margin: 0 0 40px; color: #655A54; font-size: 14px; }
+  .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 1200px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+  .card h2 { font-size: 14px; font-weight: 700; margin: 0 0 16px; }
+  .card code { font-size: 11px; color: #655A54; display: block; margin-top: 12px; direction: ltr; text-align: left; }
+  .shot { display: flex; align-items: center; justify-content: center; border-radius: 14px; padding: 24px; }
+  .shot.brown { background: var(--brown); }
+  .shot.dark { background: #1F1512; }
+  .shot img { width: 100%; max-width: 220px; height: auto; display: block; }
+  .wordmark { max-width: 100% !important; }
+  .wide { grid-column: 1 / -1; }
+  .palette { display: flex; gap: 12px; flex-wrap: wrap; }
+  .swatch { width: 120px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .swatch div { height: 56px; }
+  .swatch span { display: block; padding: 8px 10px; font-size: 11px; background: #fff; direction: ltr; }
+</style>
+</head>
+<body>
+  <h1>شعارات فتلة</h1>
+  <p class="sub">مقترحات شعار مبنية على هوية التطبيق: بنّي #7C2D12، عسلي #A16207، وكريمي #FAF7F2.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>أيقونة التطبيق — الأساسية</h2>
+      <div class="shot brown"><img src="fatla-icon-brown.png" alt="أيقونة فتلة البنية"></div>
+      <code>fatla-icon-brown.svg / .png</code>
+    </div>
+
+    <div class="card">
+      <h2>أيقونة التطبيق — الفاتحة</h2>
+      <div class="shot"><img src="fatla-icon-cream.png" alt="أيقونة فتلة الفاتحة"></div>
+      <code>fatla-icon-cream.svg / .png</code>
+    </div>
+
+    <div class="card">
+      <h2>مونوجرام «ف»</h2>
+      <div class="shot brown"><img src="fatla-icon-monogram.png" alt="مونوجرام ف"></div>
+      <code>fatla-icon-monogram.svg / .png</code>
+    </div>
+
+    <div class="card wide">
+      <h2>الوردمارك — للخلفيات الفاتحة</h2>
+      <div class="shot"><img class="wordmark" src="fatla-wordmark.png" alt="وردمارك فتلة"></div>
+      <code>fatla-wordmark.svg / .png</code>
+    </div>
+
+    <div class="card wide">
+      <h2>الوردمارك — للخلفيات الغامقة</h2>
+      <div class="shot dark"><img class="wordmark" src="fatla-wordmark-cream.png" alt="وردمارك فتلة على خلفية غامقة"></div>
+      <code>fatla-wordmark-cream.svg / .png</code>
+    </div>
+
+    <div class="card wide">
+      <h2>التصميم المدمج — الاسم قدام والعلامة وراه</h2>
+      <div class="shot"><img class="wordmark" src="fatla-mark-cream.png" alt="علامة فتلة الفاتحة"></div>
+      <div class="shot brown"><img class="wordmark" src="fatla-mark-brown.png" alt="علامة فتلة البنية"></div>
+      <code>fatla-mark-cream.svg / .png — fatla-mark-brown.svg / .png</code>
+    </div>
+
+    <div class="card wide">
+      <h2>لوكاب موحّد — على خلفية فاتحة</h2>
+      <div class="shot"><img class="wordmark" src="fatla-lockup-brown.png" alt="لوكاب فتلة البني"></div>
+      <code>fatla-lockup-brown.svg / .png</code>
+    </div>
+
+    <div class="card wide">
+      <h2>لوكاب موحّد — على خلفية غامقة</h2>
+      <div class="shot brown"><img class="wordmark" src="fatla-lockup-cream.png" alt="لوكاب فتلة الكريمي"></div>
+      <code>fatla-lockup-cream.svg / .png</code>
+    </div>
+
+    <div class="card wide">
+      <h2>الألوان</h2>
+      <div class="palette">
+        <div class="swatch"><div style="background:#7C2D12"></div><span>#7C2D12</span></div>
+        <div class="swatch"><div style="background:#A16207"></div><span>#A16207</span></div>
+        <div class="swatch"><div style="background:#FAF7F2"></div><span>#FAF7F2</span></div>
+        <div class="swatch"><div style="background:#A16207"></div><span>#A16207</span></div>
+        <div class="swatch"><div style="background:#2E201A"></div><span>#2E201A</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

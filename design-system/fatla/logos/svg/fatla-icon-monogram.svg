@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="118" fill="#7C2D12"/>
+  <rect x="18" y="18" width="476" height="476" rx="102" fill="none" stroke="#FAF7F2" stroke-opacity="0.12" stroke-width="4"/>
+  <g transform="translate(0 30)">
+    <text x="256" y="318" text-anchor="middle" font-family="Noto Sans Arabic, Noto Naskh Arabic, sans-serif" font-weight="700" font-size="330" fill="#FAF7F2" direction="rtl">ف</text>
+    <path d="M150 398h212" fill="none" stroke="#FAF7F2" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 16"/>
+  </g>
+</svg>

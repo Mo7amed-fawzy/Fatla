@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="840" viewBox="0 0 960 420">
+  <text x="480" y="240" text-anchor="middle" font-family="Noto Sans Arabic, Noto Naskh Arabic, sans-serif" font-weight="700" font-size="220" fill="#FAF7F2" direction="rtl">فتلة</text>
+  <path d="M310 300h340" fill="none" stroke="#A16207" stroke-width="12" stroke-linecap="round" stroke-dasharray="30 18"/>
+  <g transform="rotate(45 670 300)">
+    <path d="M670 238c-6 0-9 4-9 10v102l9 32 9-32V248c0-6-3-10-9-10z" fill="#FAF7F2"/>
+    <ellipse cx="670" cy="266" rx="4" ry="13" fill="#A16207"/>
+  </g>
+  <path d="M612 358c-26 20-58 24-84 10" fill="none" stroke="#A16207" stroke-width="12" stroke-linecap="round"/>
+</svg>
