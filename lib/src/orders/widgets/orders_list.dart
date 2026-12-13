@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../clothing_order.dart';
+import '../clothing_item.dart';
 import '../order_repository.dart';
 import 'order_card.dart';
 import 'orders_dashboard_header.dart';
@@ -17,12 +18,14 @@ class OrdersList extends StatelessWidget {
     this.errorMessage,
     this.onAddOrder,
     this.onStatusChanged,
+    this.onItemCompletionChanged,
     this.onClose,
     this.onDeleteArchive,
     this.onDeleteForEveryone,
     this.registeredCustomers,
     this.orderRepository,
     this.showHeader = true,
+    this.leading,
     this.emptyTitle,
     this.emptyMessage,
   });
@@ -35,12 +38,15 @@ class OrdersList extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final VoidCallback? onAddOrder;
   final void Function(ClothingOrder, String)? onStatusChanged;
+  final Future<void> Function(ClothingOrder, ClothingItem, bool)?
+  onItemCompletionChanged;
   final void Function(ClothingOrder)? onClose;
   final void Function(ClothingOrder)? onDeleteArchive;
   final void Function(ClothingOrder)? onDeleteForEveryone;
   final int? registeredCustomers;
   final OrderRepository? orderRepository;
   final bool showHeader;
+  final Widget? leading;
   final String? emptyTitle;
   final String? emptyMessage;
 
@@ -49,6 +55,7 @@ class OrdersList extends StatelessWidget {
     final showState =
         isLoading || errorMessage != null || !isAuthorized || orders.isEmpty;
     final ready = orders.where((order) => order.status == 'ready').length;
+    final prefixCount = (showHeader ? 1 : 0) + (leading == null ? 0 : 1);
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: Center(
@@ -57,9 +64,15 @@ class OrdersList extends StatelessWidget {
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-            itemCount: (showHeader ? 1 : 0) + (showState ? 1 : orders.length),
+            itemCount: prefixCount + (showState ? 1 : orders.length),
             itemBuilder: (context, index) {
-              if (showHeader && index == 0) {
+              if (leading != null && index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: leading,
+                );
+              }
+              if (showHeader && index == (leading == null ? 0 : 1)) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 24),
                   child: OrdersDashboardHeader(
@@ -108,7 +121,7 @@ class OrdersList extends StatelessWidget {
                   onAction: isTailor ? onRefresh : onAddOrder,
                 );
               }
-              final order = orders[index - (showHeader ? 1 : 0)];
+              final order = orders[index - prefixCount];
               return OrderCard(
                 order: order,
                 orderRepository: orderRepository,
@@ -117,6 +130,10 @@ class OrdersList extends StatelessWidget {
                     onStatusChanged == null || order.isRemoteDeleted
                     ? null
                     : (status) => onStatusChanged!(order, status),
+                onItemCompletionChanged: onItemCompletionChanged == null
+                    ? null
+                    : (item, completed) =>
+                          onItemCompletionChanged!(order, item, completed),
                 onClose:
                     onClose != null &&
                         order.status == 'delivered' &&

@@ -27,7 +27,9 @@ class OrdersDashboardHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: FatlaColors.primary,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF713619)
+            : FatlaColors.primary,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(

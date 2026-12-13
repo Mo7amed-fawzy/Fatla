@@ -3,22 +3,24 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../updates/widgets/app_update_button.dart';
 import 'clothing_order.dart';
+import 'clothing_item.dart';
 import 'customer_profile.dart';
 import 'order_repository.dart';
 import 'orders_section.dart';
-import 'widgets/orders_dashboard_header.dart';
+import 'tailor_settings_screen.dart';
 import 'widgets/orders_list.dart';
 import 'widgets/tailor_customers_list.dart';
+import 'widgets/tailor_orders_overview.dart';
 
 class TailorOrdersScreen extends StatefulWidget {
   const TailorOrdersScreen({
     super.key,
     required this.client,
-    required this.onExit,
+    required this.onLogout,
   });
 
   final SupabaseClient client;
-  final VoidCallback onExit;
+  final Future<void> Function() onLogout;
 
   @override
   State<TailorOrdersScreen> createState() => _TailorOrdersScreenState();
@@ -169,6 +171,38 @@ class _TailorOrdersScreenState extends State<TailorOrdersScreen> {
     }
   }
 
+  Future<void> _setItemCompleted(
+    ClothingOrder order,
+    ClothingItem item,
+    bool completed,
+  ) async {
+    try {
+      await _repository.setItemCompleted(order, item, completed);
+      if (mounted) {
+        setState(() {
+          _orders = _orders.map((current) {
+            if (current.id != order.id) return current;
+            final completedIds = {...current.completedItemIds};
+            if (completed) {
+              completedIds.add(item.id);
+            } else {
+              completedIds.remove(item.id);
+            }
+            return current.copyWith(completedItemIds: completedIds);
+          }).toList();
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ما قدرناش نحفظ إنجاز القطعة. جرّب تاني.'),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _deleteLocalArchive(ClothingOrder order) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -235,6 +269,14 @@ class _TailorOrdersScreenState extends State<TailorOrdersScreen> {
     }
   }
 
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => TailorSettingsScreen(onLogout: widget.onLogout),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final readyCount = _orders.where((order) => order.status == 'ready').length;
@@ -253,8 +295,18 @@ class _TailorOrdersScreenState extends State<TailorOrdersScreen> {
                   )
                   .toList(),
     };
+    final overview = TailorOrdersOverview(
+      total: _orders.length,
+      ready: readyCount,
+      registeredCustomers: _registeredCustomers,
+      selectedSection: _selectedSection,
+      onSectionSelected: _selectSection,
+      selectedCustomer: _selectedCustomer,
+      onCustomerClosed: () => setState(() => _selectedCustomer = null),
+    );
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text('طلبات العملاء'),
         actions: [
           const AppUpdateButton(),
@@ -264,78 +316,49 @@ class _TailorOrdersScreenState extends State<TailorOrdersScreen> {
             icon: const Icon(Icons.refresh),
           ),
           IconButton(
-            tooltip: 'خروج الخياط',
-            onPressed: widget.onExit,
-            icon: const Icon(Icons.logout),
+            tooltip: 'إعدادات الخياط',
+            onPressed: _openSettings,
+            icon: const Icon(Icons.settings_outlined),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: OrdersDashboardHeader(
-                  isTailor: true,
-                  total: _orders.length,
-                  ready: readyCount,
-                  registeredCustomers: _registeredCustomers,
-                  selectedSection: _selectedSection,
-                  onSectionSelected: _selectSection,
-                ),
-              ),
+      body:
+          _selectedSection == OrdersSection.customers &&
+              _selectedCustomer == null
+          ? TailorCustomersList(
+              leading: overview,
+              customers: _customers,
+              orders: _orders,
+              isLoading: _loadingCustomers,
+              isAuthorized: _authorized,
+              errorMessage: _customersError,
+              onRefresh: _loadCustomers,
+              onCustomerSelected: (customer) =>
+                  setState(() => _selectedCustomer = customer),
+            )
+          : OrdersList(
+              leading: overview,
+              orders: visibleOrders,
+              isTailor: true,
+              isLoading: _loading,
+              isAuthorized: _authorized,
+              errorMessage: _error,
+              showHeader: false,
+              emptyTitle: _selectedSection == OrdersSection.ready
+                  ? 'مفيش طلبات جاهزة دلوقتي'
+                  : _selectedSection == OrdersSection.customers
+                  ? 'العميل ده ملوش طلبات دلوقتي'
+                  : null,
+              emptyMessage: _selectedSection == OrdersSection.ready
+                  ? 'الطلبات الجاهزة للاستلام هتظهر هنا.'
+                  : null,
+              onRefresh: _refresh,
+              onStatusChanged: _changeStatus,
+              onItemCompletionChanged: _setItemCompleted,
+              onDeleteArchive: _deleteLocalArchive,
+              onDeleteForEveryone: _deleteForEveryone,
+              orderRepository: _repository,
             ),
-          ),
-          if (_selectedCustomer != null)
-            ListTile(
-              title: Text('طلبات ${_selectedCustomer!.displayName}'),
-              subtitle: Text('رقم ${_selectedCustomer!.customerNumber}'),
-              trailing: IconButton(
-                tooltip: 'الرجوع للعملاء',
-                onPressed: () => setState(() => _selectedCustomer = null),
-                icon: const Icon(Icons.arrow_back),
-              ),
-            ),
-          Expanded(
-            child:
-                _selectedSection == OrdersSection.customers &&
-                    _selectedCustomer == null
-                ? TailorCustomersList(
-                    customers: _customers,
-                    orders: _orders,
-                    isLoading: _loadingCustomers,
-                    isAuthorized: _authorized,
-                    errorMessage: _customersError,
-                    onRefresh: _loadCustomers,
-                    onCustomerSelected: (customer) =>
-                        setState(() => _selectedCustomer = customer),
-                  )
-                : OrdersList(
-                    orders: visibleOrders,
-                    isTailor: true,
-                    isLoading: _loading,
-                    isAuthorized: _authorized,
-                    errorMessage: _error,
-                    showHeader: false,
-                    emptyTitle: _selectedSection == OrdersSection.ready
-                        ? 'مفيش طلبات جاهزة دلوقتي'
-                        : _selectedSection == OrdersSection.customers
-                        ? 'العميل ده ملوش طلبات دلوقتي'
-                        : null,
-                    emptyMessage: _selectedSection == OrdersSection.ready
-                        ? 'الطلبات الجاهزة للاستلام هتظهر هنا.'
-                        : null,
-                    onRefresh: _refresh,
-                    onStatusChanged: _changeStatus,
-                    onDeleteArchive: _deleteLocalArchive,
-                    onDeleteForEveryone: _deleteForEveryone,
-                    orderRepository: _repository,
-                  ),
-          ),
-        ],
-      ),
     );
   }
 }

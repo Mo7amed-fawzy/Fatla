@@ -31,17 +31,39 @@ class ClothingItemForm extends StatelessWidget {
           children: [
             Row(
               children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    '${index + 1}',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'قطعة ${index + 1}',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 if (onRemove != null)
                   IconButton(
                     tooltip: 'احذف القطعة',
                     onPressed: onRemove,
-                    icon: const Icon(Icons.delete_outline),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
               ],
             ),
@@ -79,14 +101,17 @@ class ClothingItemForm extends StatelessWidget {
             else ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.file(
-                  File(input.photo!.path),
-                  height: 120,
-                  fit: BoxFit.cover,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 144,
+                  child: Image.file(File(input.photo!.path), fit: BoxFit.cover),
                 ),
               ),
               TextButton.icon(
                 onPressed: onRemovePhoto,
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
                 icon: const Icon(Icons.close),
                 label: const Text('احذف الصورة'),
               ),

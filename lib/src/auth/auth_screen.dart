@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../theme.dart';
 import 'auth_input.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -56,74 +55,84 @@ class _AuthScreenState extends State<AuthScreen> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'دخول الخياط',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'ادخل بحساب الخياط عشان تتابع الطلبات.',
-                      style: TextStyle(color: FatlaColors.mutedText),
-                    ),
-                    const SizedBox(height: 28),
-                    TextFormField(
-                      decoration: const InputDecoration(
-                        labelText: 'اسم المستخدم',
-                      ),
-                      autofillHints: const [AutofillHints.username],
-                      textInputAction: TextInputAction.next,
-                      onChanged: _input.changeUsername,
-                      validator: (value) => (value ?? '').trim().isNotEmpty
-                          ? null
-                          : 'اكتب اسم المستخدم',
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'كلمة السر',
-                        suffixIcon: IconButton(
-                          tooltip: _passwordVisible
-                              ? 'إخفاء كلمة السر'
-                              : 'إظهار كلمة السر',
-                          onPressed: () => setState(
-                            () => _passwordVisible = !_passwordVisible,
-                          ),
-                          icon: Icon(
-                            _passwordVisible
-                                ? Icons.visibility_off
-                                : Icons.visibility,
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'دخول الخياط',
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'ادخل بحساب الخياط عشان تتابع الطلبات.',
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                      obscureText: !_passwordVisible,
-                      autofillHints: const [AutofillHints.password],
-                      textInputAction: TextInputAction.done,
-                      onChanged: _input.changePassword,
-                      onFieldSubmitted: (_) => _submit(),
-                      validator: (value) =>
-                          (value ?? '').isNotEmpty ? null : 'اكتب كلمة السر',
-                    ),
-                    if (_message != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        _message!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                        const SizedBox(height: 28),
+                        TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'اسم المستخدم',
+                          ),
+                          autofillHints: const [AutofillHints.username],
+                          textInputAction: TextInputAction.next,
+                          onChanged: _input.changeUsername,
+                          validator: (value) => (value ?? '').trim().isNotEmpty
+                              ? null
+                              : 'اكتب اسم المستخدم',
                         ),
-                      ),
-                    ],
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: Text(_busy ? 'جارٍ الدخول...' : 'دخول الخياط'),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          decoration: InputDecoration(
+                            labelText: 'كلمة السر',
+                            suffixIcon: IconButton(
+                              tooltip: _passwordVisible
+                                  ? 'إخفاء كلمة السر'
+                                  : 'إظهار كلمة السر',
+                              onPressed: () => setState(
+                                () => _passwordVisible = !_passwordVisible,
+                              ),
+                              icon: Icon(
+                                _passwordVisible
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                              ),
+                            ),
+                          ),
+                          obscureText: !_passwordVisible,
+                          autofillHints: const [AutofillHints.password],
+                          textInputAction: TextInputAction.done,
+                          onChanged: _input.changePassword,
+                          onFieldSubmitted: (_) => _submit(),
+                          validator: (value) => (value ?? '').isNotEmpty
+                              ? null
+                              : 'اكتب كلمة السر',
+                        ),
+                        if (_message != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            _message!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _busy ? null : _submit,
+                          child: Text(_busy ? 'جارٍ الدخول...' : 'دخول الخياط'),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

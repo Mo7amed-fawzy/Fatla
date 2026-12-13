@@ -11,6 +11,7 @@ class ClothingOrder {
     required this.createdAt,
     this.imagePaths = const [],
     this.items = const [],
+    this.completedItemIds = const {},
     this.tailorArchivedAt,
     this.isRemoteDeleted = false,
   });
@@ -24,6 +25,7 @@ class ClothingOrder {
   final DateTime createdAt;
   final List<String> imagePaths;
   final List<ClothingItem> items;
+  final Set<String> completedItemIds;
   final DateTime? tailorArchivedAt;
   final bool isRemoteDeleted;
 
@@ -38,20 +40,24 @@ class ClothingOrder {
           ),
         ];
 
-  ClothingOrder copyWith({String? status, DateTime? tailorArchivedAt}) =>
-      ClothingOrder(
-        id: id,
-        customerName: customerName,
-        customerNumber: customerNumber,
-        itemName: itemName,
-        details: details,
-        status: status ?? this.status,
-        createdAt: createdAt,
-        imagePaths: imagePaths,
-        items: items,
-        tailorArchivedAt: tailorArchivedAt ?? this.tailorArchivedAt,
-        isRemoteDeleted: isRemoteDeleted,
-      );
+  ClothingOrder copyWith({
+    String? status,
+    DateTime? tailorArchivedAt,
+    Set<String>? completedItemIds,
+  }) => ClothingOrder(
+    id: id,
+    customerName: customerName,
+    customerNumber: customerNumber,
+    itemName: itemName,
+    details: details,
+    status: status ?? this.status,
+    createdAt: createdAt,
+    imagePaths: imagePaths,
+    items: items,
+    completedItemIds: completedItemIds ?? this.completedItemIds,
+    tailorArchivedAt: tailorArchivedAt ?? this.tailorArchivedAt,
+    isRemoteDeleted: isRemoteDeleted,
+  );
 
   factory ClothingOrder.fromJson(Map<String, dynamic> json) => ClothingOrder(
     id: json['id'] as String,

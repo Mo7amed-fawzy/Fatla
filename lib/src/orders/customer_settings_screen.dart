@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme.dart';
 import 'customer_profile.dart';
 import 'widgets/edit_customer_name_sheet.dart';
+import 'widgets/theme_selector.dart';
 
 class CustomerSettingsScreen extends StatefulWidget {
   const CustomerSettingsScreen({
@@ -79,9 +79,11 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'قول اسمك ورقمك للخياط عشان يلاقي طلباتك بسهولة.',
-                style: TextStyle(color: FatlaColors.mutedText),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 24),
               Card(
@@ -90,9 +92,11 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'اسمك',
-                        style: TextStyle(color: FatlaColors.mutedText),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -108,16 +112,18 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
                         label: const Text('تغيير الاسم'),
                       ),
                       const Divider(height: 32),
-                      const Text(
+                      Text(
                         'رقم العميل',
-                        style: TextStyle(color: FatlaColors.mutedText),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         '${_profile.customerNumber}',
                         style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(
-                              color: FatlaColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w800,
                             ),
                       ),
@@ -131,6 +137,8 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              const ThemeSelector(),
             ],
           ),
         ),

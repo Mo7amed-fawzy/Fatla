@@ -16,12 +16,28 @@ class OrderStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final (color, icon) = switch (status) {
-      'pending' => (FatlaColors.pending, Icons.schedule_outlined),
-      'in_progress' => (FatlaColors.progress, Icons.handyman_outlined),
-      'ready' => (FatlaColors.ready, Icons.check_circle_outline),
-      'delivered' => (FatlaColors.delivered, Icons.inventory_2_outlined),
-      _ => (FatlaColors.delivered, Icons.info_outline),
+      'pending' => (
+        dark ? const Color(0xFFF2C477) : FatlaColors.pending,
+        Icons.schedule_outlined,
+      ),
+      'in_progress' => (
+        dark ? const Color(0xFFF2B36B) : FatlaColors.progress,
+        Icons.handyman_outlined,
+      ),
+      'ready' => (
+        dark ? const Color(0xFF9EDAB8) : FatlaColors.ready,
+        Icons.check_circle_outline,
+      ),
+      'delivered' => (
+        dark ? const Color(0xFFB7C8DE) : FatlaColors.delivered,
+        Icons.inventory_2_outlined,
+      ),
+      _ => (
+        dark ? const Color(0xFFB7C8DE) : FatlaColors.delivered,
+        Icons.info_outline,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),

@@ -96,6 +96,51 @@ void main() {
     expect(await store.loadOrders('customer-2'), isEmpty);
   });
 
+  test(
+    'completed items survive refresh and stay private to tailor cache',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'fatla-items-test-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final store = OrderLocalStore(
+        databasePath: path.join(directory.path, 'fatla.db'),
+      );
+      final order = ClothingOrder(
+        id: 'order-checklist',
+        customerName: 'عميل تجريبي',
+        customerNumber: 4,
+        itemName: 'قطعتان',
+        details: '',
+        status: 'in_progress',
+        createdAt: DateTime.utc(2026, 12, 13),
+        items: const [
+          ClothingItem(id: 'first', name: 'قميص', details: 'تضييق'),
+          ClothingItem(id: 'second', name: 'بنطلون', details: 'تقصير'),
+        ],
+      );
+
+      await store.saveOrders('tailor', [order]);
+      await store.saveOrders('customer', [order]);
+      await store.setItemCompleted('tailor', order.id, 'first', true);
+      await store.saveOrders('tailor', [order]);
+
+      expect((await store.loadOrders('tailor')).single.completedItemIds, {
+        'first',
+      });
+      expect(
+        (await store.loadOrders('customer')).single.completedItemIds,
+        isEmpty,
+      );
+
+      await store.setItemCompleted('tailor', order.id, 'first', false);
+      expect(
+        (await store.loadOrders('tailor')).single.completedItemIds,
+        isEmpty,
+      );
+    },
+  );
+
   test('upgrades a saved order from the earlier local database', () async {
     final directory = await Directory.systemTemp.createTemp(
       'fatla-upgrade-test-',

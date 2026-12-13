@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme.dart';
-
 class OrdersEmptyState extends StatelessWidget {
   const OrdersEmptyState({
     super.key,
@@ -28,10 +26,16 @@ class OrdersEmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: FatlaColors.primary.withValues(alpha: 0.08),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Icon(icon, color: FatlaColors.primary, size: 34),
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.primary,
+              size: 34,
+            ),
           ),
           const SizedBox(height: 20),
           Text(
@@ -45,8 +49,8 @@ class OrdersEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: FatlaColors.mutedText,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 15,
               height: 1.5,
             ),

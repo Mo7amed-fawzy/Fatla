@@ -281,6 +281,14 @@ class OrderRepository {
     return updated;
   }
 
+  Future<void> setItemCompleted(
+    ClothingOrder order,
+    ClothingItem item,
+    bool completed,
+  ) async {
+    await _local.setItemCompleted(_userId, order.id, item.id, completed);
+  }
+
   Future<void> deleteDeliveredOrder(ClothingOrder order) async {
     if (order.status != 'delivered' || order.tailorArchivedAt == null) {
       throw StateError('Order has not been delivered and archived.');

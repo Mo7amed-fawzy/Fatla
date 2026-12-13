@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme.dart';
 import '../clothing_order.dart';
+import '../clothing_item.dart';
 import '../order_repository.dart';
 import 'order_item_section.dart';
 import 'order_status_badge.dart';
@@ -12,6 +12,7 @@ class OrderCard extends StatelessWidget {
     required this.order,
     this.showCustomer = false,
     this.onStatusChanged,
+    this.onItemCompletionChanged,
     this.onClose,
     this.onDeleteArchive,
     this.onDeleteForEveryone,
@@ -21,6 +22,7 @@ class OrderCard extends StatelessWidget {
   final ClothingOrder order;
   final bool showCustomer;
   final ValueChanged<String>? onStatusChanged;
+  final Future<void> Function(ClothingItem, bool)? onItemCompletionChanged;
   final VoidCallback? onClose;
   final VoidCallback? onDeleteArchive;
   final VoidCallback? onDeleteForEveryone;
@@ -30,6 +32,9 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final date = order.createdAt.toLocal();
     final items = order.displayItems;
+    final completedCount = items
+        .where((item) => order.completedItemIds.contains(item.id))
+        .length;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -44,12 +49,14 @@ class OrderCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: FatlaColors.primary.withValues(alpha: 0.08),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.checkroom_outlined,
-                    color: FatlaColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -65,8 +72,8 @@ class OrderCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '${date.day}/${date.month}/${date.year}',
-                        style: const TextStyle(
-                          color: FatlaColors.mutedText,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 13,
                         ),
                       ),
@@ -85,10 +92,10 @@ class OrderCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_outline,
                     size: 18,
-                    color: FatlaColors.mutedText,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -102,18 +109,43 @@ class OrderCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 14),
-            const Divider(height: 1, color: FatlaColors.border),
+            Divider(
+              height: 1,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             if (items.length == 1)
               OrderItemSection(
                 order: order,
                 item: items.first,
                 index: 0,
                 orderRepository: orderRepository,
+                onCompletionChanged: onItemCompletionChanged == null
+                    ? null
+                    : (completed) =>
+                          onItemCompletionChanged!(items.first, completed),
               )
             else
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: Text('التعديلات (${items.length})'),
+                title: Row(
+                  children: [
+                    Flexible(child: Text('القطع والتعديلات (${items.length})')),
+                    if (completedCount == items.length) ...[
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        message: 'كل القطع مكتملة',
+                        child: Icon(
+                          Icons.check_circle,
+                          color: Theme.of(context).colorScheme.tertiary,
+                          size: 22,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                subtitle: onItemCompletionChanged == null
+                    ? null
+                    : Text('$completedCount من ${items.length} مكتملة'),
                 children: [
                   for (var index = 0; index < items.length; index++)
                     OrderItemSection(
@@ -121,6 +153,12 @@ class OrderCard extends StatelessWidget {
                       item: items[index],
                       index: index,
                       orderRepository: orderRepository,
+                      onCompletionChanged: onItemCompletionChanged == null
+                          ? null
+                          : (completed) => onItemCompletionChanged!(
+                              items[index],
+                              completed,
+                            ),
                     ),
                 ],
               ),

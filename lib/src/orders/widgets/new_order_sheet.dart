@@ -87,13 +87,18 @@ class _NewOrderSheetState extends State<NewOrderSheet> {
                 children: [
                   Text(
                     'طلب جديد',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   Text(
                     'ضيف تعديلات القطع في طلب واحد (${_input.items.length}/30).',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -120,12 +125,15 @@ class _NewOrderSheetState extends State<NewOrderSheet> {
                                       ),
                                     ),
                             ),
-                          OutlinedButton.icon(
-                            onPressed: _busy || _input.items.length >= 30
-                                ? null
-                                : () => setState(_input.addItem),
-                            icon: const Icon(Icons.add),
-                            label: const Text('ضيف قطعة تانية'),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: _busy || _input.items.length >= 30
+                                  ? null
+                                  : () => setState(_input.addItem),
+                              icon: const Icon(Icons.add),
+                              label: const Text('ضيف قطعة تانية'),
+                            ),
                           ),
                         ],
                       ),

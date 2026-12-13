@@ -24,7 +24,7 @@ class OrderLocalStore {
         customPath ?? path.join(await getDatabasesPath(), 'fatla.db');
     return openDatabase(
       databasePath,
-      version: 2,
+      version: 3,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -78,6 +78,16 @@ class OrderLocalStore {
             PRIMARY KEY (account_id, audience)
           )
         ''');
+        await db.execute('''
+          CREATE TABLE completed_items (
+            account_id TEXT NOT NULL,
+            order_id TEXT NOT NULL,
+            item_id TEXT NOT NULL,
+            PRIMARY KEY (account_id, order_id, item_id),
+            FOREIGN KEY (account_id, order_id)
+              REFERENCES orders (account_id, id) ON DELETE CASCADE
+          )
+        ''');
         await db.execute(
           'CREATE INDEX orders_account_created_idx '
           'ON orders (account_id, created_at DESC)',
@@ -88,6 +98,18 @@ class OrderLocalStore {
           await db.execute(
             "ALTER TABLE orders ADD COLUMN items TEXT NOT NULL DEFAULT '[]'",
           );
+        }
+        if (oldVersion < 3) {
+          await db.execute('''
+            CREATE TABLE completed_items (
+              account_id TEXT NOT NULL,
+              order_id TEXT NOT NULL,
+              item_id TEXT NOT NULL,
+              PRIMARY KEY (account_id, order_id, item_id),
+              FOREIGN KEY (account_id, order_id)
+                REFERENCES orders (account_id, id) ON DELETE CASCADE
+            )
+          ''');
         }
       },
     );
@@ -100,7 +122,46 @@ class OrderLocalStore {
       whereArgs: [accountId],
       orderBy: 'created_at DESC',
     );
-    return rows.map(_orderFromRow).toList();
+    final completedRows = await (await _db).query(
+      'completed_items',
+      columns: ['order_id', 'item_id'],
+      where: 'account_id = ?',
+      whereArgs: [accountId],
+    );
+    final completedByOrder = <String, Set<String>>{};
+    for (final row in completedRows) {
+      completedByOrder
+          .putIfAbsent(row['order_id'] as String, () => <String>{})
+          .add(row['item_id'] as String);
+    }
+    return rows.map((row) {
+      final order = _orderFromRow(row);
+      return order.copyWith(
+        completedItemIds: completedByOrder[order.id] ?? const {},
+      );
+    }).toList();
+  }
+
+  Future<void> setItemCompleted(
+    String accountId,
+    String orderId,
+    String itemId,
+    bool completed,
+  ) async {
+    final db = await _db;
+    if (completed) {
+      await db.insert('completed_items', {
+        'account_id': accountId,
+        'order_id': orderId,
+        'item_id': itemId,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    } else {
+      await db.delete(
+        'completed_items',
+        where: 'account_id = ? AND order_id = ? AND item_id = ?',
+        whereArgs: [accountId, orderId, itemId],
+      );
+    }
   }
 
   Future<Uint8List?> photoBytes(String accountId, String photoPath) async {
